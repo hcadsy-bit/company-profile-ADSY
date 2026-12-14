@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ADSY Indonesia — Solusi Teknologi & Transformasi Digital</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#0f172a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom subtle scrollbar & transitions */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        .hero-pattern {
+            background-color: #0f172a;
+            background-image: radial-gradient(at 80% 0%, rgba(37, 99, 235, 0.25) 0px, transparent 50%),
+                              radial-gradient(at 0% 50%, rgba(30, 64, 175, 0.2) 0px, transparent 50%);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-blue-600 selection:text-white">
+
+    <!-- ==================== ADMIN CONTROL BAR (HIDDEN BY DEFAULT) ==================== -->
+    <div id="admin-toolbar" class="hidden sticky top-0 z-50 bg-slate-900 text-white border-b border-slate-700 shadow-lg transition-all">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center space-x-2.5">
+                <span class="flex h-2.5 w-2.5 relative">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+                </span>
+                <span class="text-xs sm:text-sm font-semibold tracking-wide text-slate-200">Mode Administrator Aktif</span>
+                <span class="hidden md:inline-block text-xs bg-slate-800 text-slate-400 px-2 py-0.5 rounded-full border border-slate-700">Auto-Save LocalStorage</span>
+            </div>
+            
+            <div class="flex flex-wrap items-center gap-2">
+                <button onclick="openAdminDashboard('articles')" class="inline-flex items-center gap-1.5 text-xs font-medium bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 rounded-lg transition shadow-sm">
+                    <i data-lucide="file-text" class="w-3.5 h-3.5"></i> Kelola Artikel
+                </button>
+                <button onclick="openAdminDashboard('menus')" class="inline-flex items-center gap-1.5 text-xs font-medium bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded-lg transition shadow-sm">
+                    <i data-lucide="menu" class="w-3.5 h-3.5"></i> Kelola Menu
+                </button>
+                <button onclick="openAdminDashboard('profile')" class="inline-flex items-center gap-1.5 text-xs font-medium bg-slate-700 hover:bg-slate-600 text-white px-3 py-1.5 rounded-lg transition shadow-sm">
+                    <i data-lucide="building-2" class="w-3.5 h-3.5"></i> Edit Profil
+                </button>
+                <button onclick="logoutAdmin()" class="inline-flex items-center gap-1.5 text-xs font-medium bg-rose-600/90 hover:bg-rose-600 text-white px-3 py-1.5 rounded-lg transition ml-1">
+                    <i data-lucide="log-out" class="w-3.5 h-3.5"></i> Keluar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== HEADER / PUBLIC NAVIGATION ==================== -->
+    <header class="sticky top-0 z-40 glass-nav border-b border-slate-200/80 transition-all" id="main-header">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16 sm:h-20">
+                <!-- Company Brand Logo -->
+                <a href="#beranda" class="flex items-center gap-3 group">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-700 to-slate-900 flex items-center justify-center text-white font-extrabold text-xl shadow-md group-hover:scale-105 transition-transform">
+                        A
+                    </div>
+                    <div>
+                        <span class="text-xl font-extrabold tracking-tight text-slate-900 block leading-none">ADSY</span>
+                        <span class="text-[11px] font-semibold tracking-widest text-blue-600 uppercase">Indonesia</span>
+                    </div>
+                </a>
+
+                <!-- Desktop Dynamic Navigation -->
+                <nav class="hidden md:flex items-center space-x-1 lg:space-x-2" id="desktop-nav-links">
+                    <!-- Rendered dynamically via JS -->
+                </nav>
+
+                <!-- Right Subtle Admin Trigger & Mobile Menu Button -->
+                <div class="flex items-center gap-2">
+                    <!-- Subtle Corner Admin Button -->
+                    <button id="header-admin-btn" onclick="handleAdminTrigger()" title="Portal Admin" class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 hover:text-blue-700 hover:bg-blue-50/80 px-2.5 py-1.5 rounded-lg border border-transparent hover:border-blue-100 transition-all">
+                        <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                        <span id="header-admin-label">Admin</span>
+                    </button>
+
+                    <!-- Mobile Menu Toggle -->
+                    <button onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100 focus:outline-none">
+                        <i data-lucide="menu" class="w-6 h-6" id="mobile-menu-icon"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Navigation -->
+        <div id="mobile-nav-panel" class="hidden md:hidden bg-white border-b border-slate-200 px-4 pt-2 pb-4 space-y-1 shadow-lg">
+            <!-- Rendered dynamically via JS -->
+        </div>
+    </header>
+
+    <!-- ==================== MAIN PUBLIC CONTENT ==================== -->
+    <main>
+        <!-- 1. HERO SECTION -->
+        <section id="beranda" class="hero-pattern text-white relative overflow-hidden py-20 sm:py-28 lg:py-32">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                <div class="max-w-3xl">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-400/20 text-blue-300 text-xs font-semibold tracking-wide uppercase mb-6">
+                        <span class="w-2 h-2 rounded-full bg-blue-400"></span>
+                        Mitra Transformasi Digital Terpercaya
+                    </div>
+                    <h1 id="hero-title" class="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight mb-6">
+                        Mendorong Inovasi Bisnis Melalui Teknologi Masa Depan.
+                    </h1>
+                    <p id="hero-subtitle" class="text-base sm:text-lg lg:text-xl text-slate-300 leading-relaxed mb-10 max-w-2xl">
+                        ADSY Indonesia hadir mendampingi perusahaan dan institusi di seluruh nusantara untuk berakselerasi di era digital melalui rekayasa perangkat lunak, komputasi awan, dan strategi data yang terukur.
+                    </p>
+                    <div class="flex flex-wrap items-center gap-4">
+                        <a href="#layanan" class="inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-500 text-white font-semibold px-6 py-3.5 rounded-xl shadow-lg shadow-blue-600/25 transition-all">
+                            Jelajahi Layanan
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </a>
+                        <a href="#artikel" class="inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white/15 text-white border border-white/15 font-semibold px-6 py-3.5 rounded-xl backdrop-blur-sm transition-all">
+                            Baca Wawasan & Artikel
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Key Metrics Bar -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mt-16 pt-10 border-t border-white/10">
+                    <div class="bg-white/5 backdrop-blur-sm rounded-2xl p-5 border border-white/10">
+                        <div class="text-2xl sm:text-3xl font-extrabold text-white mb-1">120+</div>
+                        <div class="text-xs sm:text-sm text-slate-400">Proyek Enterprise Selesai</div>
+                    </div>
+                    <div class="bg-white/5 backdrop-blur-sm rounded-2xl p-5 border border-white/10">
+                        <div class="text-2xl sm:text-3xl font-extrabold text-blue-400 mb-1">98%</div>
+                        <div class="text-xs sm:text-sm text-slate-400">Tingkat Kepuasan Klien</div>
+                    </div>
+                    <div class="bg-white/5 backdrop-blur-sm rounded-2xl p-5 border border-white/10">
+                        <div class="text-2xl sm:text-3xl font-extrabold text-white mb-1">8+ Tahun</div>
+                        <div class="text-xs sm:text-sm text-slate-400">Pengalaman Industri IT</div>
+                    </div>
+                    <div class="bg-white/5 backdrop-blur-sm rounded-2xl p-5 border border-white/10">
+                        <div class="text-2xl sm:text-3xl font-extrabold text-blue-400 mb-1">24/7</div>
+                        <div class="text-xs sm:text-sm text-slate-400">Dukungan Teknis Terdedikasi</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. TENTANG KAMI (COMPANY PROFILE) -->
+        <section id="tentang" class="py-20 sm:py-24 bg-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid lg:grid-cols-12 gap-12 items-center">
+                    <div class="lg:col-span-6 space-y-6">
+                        <div class="inline-flex items-center gap-2 text-blue-700 font-semibold text-sm tracking-wide uppercase">
+                            <span class="w-8 h-0.5 bg-blue-700"></span>
+                            Tentang ADSY Indonesia
+                        </div>
+                        <h2 id="about-heading" class="text-2xl sm:text-4xl font-bold text-slate-900 leading-tight">
+                            Membangun Fondasi Digital yang Tangguh untuk Pertumbuhan Berkelanjutan
+                        </h2>
+                        <p id="about-description" class="text-slate-600 leading-relaxed text-base sm:text-lg">
+                            Didirikan dengan semangat untuk menjembatani kesenjangan teknologi di Indonesia, ADSY Indonesia berkembang menjadi firma konsultan teknologi dan pengembang solusi digital terkemuka. Kami memadukan keahlian rekayasa perangkat lunak modern dengan pemahaman mendalam mengenai dinamika pasar lokal.
+                        </p>
+                        
+                        <div class="grid sm:grid-cols-2 gap-4 pt-2">
+                            <div class="p-5 rounded-2xl bg-slate-50 border border-slate-100">
+                                <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center mb-3">
+                                    <i data-lucide="eye" class="w-5 h-5"></i>
+                                </div>
+                                <h3 class="font-bold text-slate-900 mb-1.5">Visi Kami</h3>
+                                <p id="about-vision" class="text-sm text-slate-600 leading-relaxed">
+                                    Menjadi katalisator utama transformasi digital di Asia Tenggara melalui solusi teknologi yang inklusif, aman, dan berdampak nyata.
+                                </p>
+                            </div>
+                            <div class="p-5 rounded-2xl bg-slate-50 border border-slate-100">
+                                <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center mb-3">
+                                    <i data-lucide="target" class="w-5 h-5"></i>
+                                </div>
+                                <h3 class="font-bold text-slate-900 mb-1.5">Misi Kami</h3>
+                                <p id="about-mission" class="text-sm text-slate-600 leading-relaxed">
+                                    Menghadirkan arsitektur sistem berstandar global, memberdayakan talenta digital lokal, dan mengutamakan keberhasilan jangka panjang mitra.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-6">
+                        <div class="relative rounded-3xl overflow-hidden shadow-2xl border border-slate-200 bg-slate-900">
+                            <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1000&q=80" 
+                                 onerror="this.src='https://placehold.co/800x600/1e293b/ffffff?text=Tim+ADSY+Indonesia'" 
+                                 alt="Tim Profesional ADSY Indonesia" 
+                                 class="w-full h-[380px] sm:h-[440px] object-cover opacity-90">
+                            <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/30 to-transparent"></div>
+                            <div class="absolute bottom-6 left-6 right-6 p-6 rounded-2xl bg-white/95 backdrop-blur-md shadow-lg">
+                                <div class="flex items-start gap-4">
+                                    <div class="p-3 rounded-xl bg-blue-600 text-white shrink-0">
+                                        <i data-lucide="shield-check" class="w-6 h-6"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-slate-900 text-base">Standar Kualitas & Keamanan Tinggi</h4>
+                                        <p class="text-xs sm:text-sm text-slate-600 mt-1">Setiap lini kode dan infrastruktur yang kami bangun mengikuti praktik terbaik keamanan siber dan skalabilitas industri.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. LAYANAN UTAMA -->
+        <section id="layanan" class="py-20 sm:py-24 bg-slate-50 border-t border-slate-200/60">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-2xl mx-auto mb-16">
+                    <span class="text-blue-700 font-semibold text-sm tracking-wide uppercase">Layanan & Kapabilitas</span>
+                    <h2 class="text-2xl sm:text-4xl font-bold text-slate-900 mt-2 mb-4">Solusi Terintegrasi untuk Skala Bisnis Modern</h2>
+                    <p class="text-slate-600 text-base">Kami merancang dan mengimplementasikan ekosistem digital yang disesuaikan secara presisi dengan kebutuhan operasional perusahaan Anda.</p>
+                </div>
+
+                <div class="grid md:grid-cols-3 gap-8">
+                    <!-- Service 1 -->
+                    <div class="bg-white rounded-2xl p-8 border border-slate-200/80 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+                        <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mb-6">
+                            <i data-lucide="code-2" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-900 mb-3">Pengembangan Sistem & Aplikasi</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-6">
+                            Pembuatan aplikasi web enterprise, sistem ERP kustom, serta aplikasi mobile (iOS & Android) dengan performa tinggi dan antarmuka intuitif.
+                        </p>
+                        <ul class="space-y-2 text-xs font-medium text-slate-700">
+                            <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-blue-600"></i> Arsitektur Microservices & API</li>
+                            <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-blue-600"></i> Desain UI/UX Berpusat Pengguna</li>
+                            <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-blue-600"></i> Integrasi Sistem Pembayaran & Legacy</li>
+                        </ul>
+                    </div>
+
+                    <!-- Service 2 -->
+                    <div class="bg-white rounded-2xl p-8 border border-slate-200/80 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+                        <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-6">
+                            <i data-lucide="cloud-cog" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-900 mb-3">Infrastruktur Cloud & DevOps</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-6">
+                            Migrasi cloud yang mulus, otomatisasi pipeline deployment, serta pengelolaan server dengan ketersediaan tinggi dan efisiensi biaya optimal.
+                        </p>
+                        <ul class="space-y-2 text-xs font-medium text-slate-700">
+                            <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-indigo-600"></i> AWS, Google Cloud & Azure</li>
+                            <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-indigo-600"></i> Audit Keamanan & Compliance</li>
+                            <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-indigo-600"></i> Monitoring Sistem Real-time</li>
+                        </ul>
+                    </div>
+
+                    <!-- Service 3 -->
+                    <div class="bg-white rounded-2xl p-8 border border-slate-200/80 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+                        <div class="w-12 h-12 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center mb-6">
+                            <i data-lucide="bar-chart-3" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-900 mb-3">Konsultasi IT & Analitik Data</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-6">
+                            Transformasi data mentah menjadi wawasan bisnis strategis menggunakan Business Intelligence, Data Warehouse, dan otomatisasi AI.
+                        </p>
+                        <ul class="space-y-2 text-xs font-medium text-slate-700">
+                            <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-sky-600"></i> Peta Jalan Transformasi Digital</li>
+                            <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-sky-600"></i> Dashboard Eksekutif Interaktif</li>
+                            <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-sky-600"></i> Implementasi Kecerdasan Buatan</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. DYNAMIC CUSTOM SECTIONS CONTAINER (FROM ADMIN MENU) -->
+        <div id="custom-sections-container">
+            <!-- Halaman/Section baru yang ditambahkan Admin akan otomatis dirender di sini -->
+        </div>
+
+        <!-- 5. ARTIKEL & WAWASAN PERUSAHAAN -->
+        <section id="artikel" class="py-20 sm:py-24 bg-white border-t border-slate-200/60">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
+                    <div>
+                        <span class="text-blue-700 font-semibold text-sm tracking-wide uppercase">Publikasi & Berita</span>
+                        <h2 class="text-2xl sm:text-4xl font-bold text-slate-900 mt-2">Wawasan & Artikel Terbaru</h2>
+                    </div>
+                    
+                    <!-- Category Filter Pills -->
+                    <div class="flex flex-wrap gap-2" id="article-category-filters">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+
+                <!-- Articles Grid -->
+                <div id="articles-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- Rendered dynamically via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. KONTAK & KONSULTASI -->
+        <section id="kontak" class="py-20 sm:py-24 bg-slate-900 text-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid lg:grid-cols-12 gap-12">
+                    <div class="lg:col-span-5 space-y-6">
+                        <span class="text-blue-400 font-semibold text-sm tracking-wide uppercase">Hubungi Kami</span>
+                        <h2 class="text-2xl sm:text-4xl font-bold leading-tight">Siap Memulai Transformasi Digital Bersama ADSY Indonesia?</h2>
+                        <p class="text-slate-400 text-base leading-relaxed">
+                            Diskusikan kebutuhan proyek teknologi atau konsultasi bisnis Anda dengan tim ahli kami. Kami siap memberikan solusi yang tepat sasaran.
+                        </p>
+
+                        <div class="space-y-4 pt-4">
+                            <div class="flex items-start gap-4">
+                                <div class="w-10 h-10 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-blue-400 shrink-0">
+                                    <i data-lucide="map-pin" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold text-white text-sm">Kantor Pusat & Operasional</h4>
+                                    <p class="text-sm text-slate-400 mt-0.5">Menara Sudirman Lt. 18, Jl. Jend. Sudirman Kav. 60, Jakarta Selatan & Studio Teknologi Yogyakarta</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-4">
+                                <div class="w-10 h-10 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-blue-400 shrink-0">
+                                    <i data-lucide="mail" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold text-white text-sm">Email Resmi</h4>
+                                    <p class="text-sm text-slate-400 mt-0.5">halo@adsyindonesia.co.id</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-4">
+                                <div class="w-10 h-10 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-blue-400 shrink-0">
+                                    <i data-lucide="phone" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold text-white text-sm">Telepon & Layanan Klien</h4>
+                                    <p class="text-sm text-slate-400 mt-0.5">+62 (21) 5088-9410</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-7">
+                        <div class="bg-slate-800/70 border border-slate-700/80 rounded-3xl p-6 sm:p-10">
+                            <h3 class="text-xl font-bold mb-6">Kirim Pesan Cepat</h3>
+                            <form onsubmit="handleContactSubmit(event)" class="space-y-4">
+                                <div class="grid sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Nama Lengkap</label>
+                                        <input type="text" required placeholder="Budi Santoso" class="w-full px-4 py-3 rounded-xl bg-slate-900/80 border border-slate-700 text-white text-sm focus:outline-none focus:border-blue-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Email Perusahaan</label>
+                                        <input type="email" required placeholder="budi@perusahaan.co.id" class="w-full px-4 py-3 rounded-xl bg-slate-900/80 border border-slate-700 text-white text-sm focus:outline-none focus:border-blue-500">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-300 mb-1.5">Topik Kebutuhan</label>
+                                    <select class="w-full px-4 py-3 rounded-xl bg-slate-900/80 border border-slate-700 text-white text-sm focus:outline-none focus:border-blue-500">
+                                        <option>Pengembangan Aplikasi & Sistem</option>
+                                        <option>Konsultasi Transformasi Digital</option>
+                                        <option>Infrastruktur Cloud & Keamanan</option>
+                                        <option>Kemitraan & Lainnya</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-300 mb-1.5">Pesan Anda</label>
+                                    <textarea rows="4" required placeholder="Ceritakan singkat mengenai kebutuhan proyek atau pertanyaan Anda..." class="w-full px-4 py-3 rounded-xl bg-slate-900/80 border border-slate-700 text-white text-sm focus:outline-none focus:border-blue-500"></textarea>
+                                </div>
+                                <button type="submit" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-500 text-white font-semibold px-8 py-3.5 rounded-xl transition shadow-lg shadow-blue-600/20">
+                                    <i data-lucide="send" class="w-4 h-4"></i>
+                                    Kirim Pesan
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="bg-slate-950 text-slate-400 border-t border-slate-800/80 py-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-2.5">
+                <div class="w-7 h-7 rounded-lg bg-blue-600 text-white font-bold text-sm flex items-center justify-center">A</div>
+                <span class="font-bold text-white tracking-tight">ADSY Indonesia</span>
+            </div>
+            <p class="text-xs text-center sm:text-left">
+                &copy; 2026 PT ADSY Teknologi Indonesia. Seluruh hak cipta dilindungi undang-undang.
+            </p>
+            <div class="flex items-center gap-4 text-xs">
+                <a href="#beranda" class="hover:text-white transition">Beranda</a>
+                <a href="#tentang" class="hover:text-white transition">Profil</a>
+                <a href="#artikel" class="hover:text-white transition">Artikel</a>
+                <button onclick="handleAdminTrigger()" class="text-slate-600 hover:text-slate-300 transition">Akses Staf</button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== MODAL 1: BACA ARTIKEL LENGKAP (PUBLIC) ==================== -->
+    <div id="article-reader-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-hidden shadow-2xl flex flex-col animate-fadeIn">
+            <!-- Modal Header Image -->
+            <div class="relative h-56 sm:h-72 bg-slate-800 shrink-0">
+                <img id="reader-image" src="" onerror="this.src='https://placehold.co/800x400/1e3a8a/ffffff?text=ADSY+Indonesia+Insight'" alt="Cover Artikel" class="w-full h-full object-cover">
+                <div class="absolute inset-0 bg-gradient-to-t from-slate-900/90 via-slate-900/30 to-transparent"></div>
+                <button onclick="closeArticleReader()" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-black/50 hover:bg-black/75 text-white flex items-center justify-center backdrop-blur-md transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+                <div class="absolute bottom-5 left-6 right-6">
+                    <span id="reader-category" class="inline-block px-3 py-1 rounded-full bg-blue-600 text-white text-xs font-semibold mb-2">Kategori</span>
+                    <h2 id="reader-title" class="text-xl sm:text-3xl font-bold text-white leading-snug">Judul Artikel</h2>
+                </div>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-6 sm:p-8 overflow-y-auto space-y-4">
+                <div class="flex items-center justify-between text-xs text-slate-500 pb-4 border-b border-slate-100">
+                    <div class="flex items-center gap-2">
+                        <span class="font-semibold text-slate-700" id="reader-author">Tim Redaksi ADSY</span>
+                        <span>•</span>
+                        <span id="reader-date">12 Desember 2026</span>
+                    </div>
+                    <span id="reader-readtime">4 menit baca</span>
+                </div>
+                
+                <div id="reader-content" class="text-slate-700 leading-relaxed space-y-4 text-base whitespace-pre-line">
+                    <!-- Isi artikel lengkap -->
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex justify-between items-center shrink-0">
+                <span class="text-xs text-slate-500">Publikasi Resmi ADSY Indonesia</span>
+                <button onclick="closeArticleReader()" class="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
+                    Tutup Artikel
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 2: LOGIN ADMIN ==================== -->
+    <div id="admin-login-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-100 relative">
+            <button onclick="closeLoginModal()" class="absolute top-5 right-5 text-slate-400 hover:text-slate-700 p-1 rounded-lg">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-700 flex items-center justify-center mb-5">
+                <i data-lucide="shield" class="w-6 h-6"></i>
+            </div>
+
+            <h3 class="text-xl font-bold text-slate-900">Portal Administrator</h3>
+            <p class="text-sm text-slate-500 mt-1 mb-6">Masuk untuk mengelola artikel, navigasi menu, dan profil perusahaan ADSY Indonesia.</p>
+
+            <!-- Demo Credentials Hint -->
+            <div class="mb-5 p-3.5 rounded-xl bg-blue-50/70 border border-blue-100 text-xs text-blue-900 flex items-start gap-2.5">
+                <i data-lucide="info" class="w-4 h-4 text-blue-600 shrink-0 mt-0.5"></i>
+                <div>
+                    <span class="font-semibold block">Kredensial Demo Pengujian:</span>
+                    Username: <code class="bg-white px-1.5 py-0.5 rounded border border-blue-200 font-mono">admin</code> &nbsp;|&nbsp; 
+                    Password: <code class="bg-white px-1.5 py-0.5 rounded border border-blue-200 font-mono">admin123</code>
+                </div>
+            </div>
+
+            <form onsubmit="processAdminLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Username</label>
+                    <input type="text" id="login-username" required placeholder="Masukkan username" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-blue-600">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Password</label>
+                    <input type="password" id="login-password" required placeholder="••••••••" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-blue-600">
+                </div>
+                <p id="login-error-msg" class="hidden text-xs font-medium text-rose-600 bg-rose-50 px-3 py-2 rounded-lg border border-rose-100"></p>
+                
+                <button type="submit" class="w-full bg-blue-700 hover:bg-blue-600 text-white font-semibold py-3 rounded-xl transition shadow-md">
+                    Masuk ke Dashboard
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 3: ADMIN CMS DASHBOARD ==================== -->
+    <div id="admin-dashboard-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+        <div class="bg-white rounded-3xl max-w-5xl w-full max-h-[92vh] overflow-hidden shadow-2xl flex flex-col">
+            <!-- Top Bar -->
+            <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center font-bold">A</div>
+                    <div>
+                        <h3 class="font-bold text-base leading-tight">ADSY Content Management System</h3>
+                        <p class="text-[11px] text-slate-400">Kelola konten publik secara real-time</p>
+                    </div>
+                </div>
+                <button onclick="closeAdminDashboard()" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <div class="flex border-b border-slate-200 bg-slate-50 px-6 pt-3 gap-2 overflow-x-auto shrink-0">
+                <button onclick="switchAdminTab('articles')" id="tab-btn-articles" class="admin-tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl border-b-2 transition">
+                    Kelola Artikel
+                </button>
+                <button onclick="switchAdminTab('menus')" id="tab-btn-menus" class="admin-tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl border-b-2 transition">
+                    Kelola Menu Dinamis
+                </button>
+                <button onclick="switchAdminTab('profile')" id="tab-btn-profile" class="admin-tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl border-b-2 transition">
+                    Profil Perusahaan
+                </button>
+                <button onclick="resetDemoData()" class="ml-auto mb-1 text-xs text-rose-600 hover:bg-rose-50 px-3 py-1.5 rounded-lg font-medium transition">
+                    Reset Data Default
+                </button>
+            </div>
+
+            <!-- Dashboard Body -->
+            <div class="p-6 overflow-y-auto flex-1 bg-white">
+                
+                <!-- TAB 1: KELOLA ARTIKEL (CRUD) -->
+                <div id="admin-tab-articles" class="space-y-6">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h4 class="font-bold text-slate-900 text-lg">Daftar Publikasi & Artikel</h4>
+                            <p class="text-xs text-slate-500">Tambah artikel baru atau rapikan artikel yang sudah ada.</p>
+                        </div>
+                        <button onclick="openArticleForm()" class="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition shadow-sm">
+                            <i data-lucide="plus" class="w-4 h-4"></i> Tulis Artikel Baru
+                        </button>
+                    </div>
+
+                    <!-- Form Tambah / Edit Artikel (Collapsible) -->
+                    <div id="article-editor-box" class="hidden bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+                            <h5 id="article-form-title" class="font-bold text-slate-800 text-sm">Tambah Artikel Baru</h5>
+                            <button onclick="closeArticleForm()" class="text-xs text-slate-500 hover:text-slate-800">Batal</button>
+                        </div>
+                        <form onsubmit="saveArticle(event)" class="space-y-4">
+                            <input type="hidden" id="edit-article-id">
+                            <div class="grid sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Judul Artikel *</label>
+                                    <input type="text" id="art-title" required placeholder="Contoh: Tren Cloud Computing 2026" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:border-blue-600">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori *</label>
+                                    <input type="text" id="art-category" required placeholder="Teknologi / Bisnis / Inovasi" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:border-blue-600">
+                                </div>
+                            </div>
+                            <div class="grid sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Penulis</label>
+                                    <input type="text" id="art-author" value="Tim Redaksi ADSY" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:border-blue-600">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">URL Gambar Sampul (Opsional)</label>
+                                    <input type="url" id="art-image" placeholder="https://images.unsplash.com/..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:border-blue-600">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Ringkasan Singkat (Excerpt) *</label>
+                                <textarea id="art-summary" rows="2" required placeholder="Ringkasan singkat yang muncul di kartu artikel..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:border-blue-600"></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Isi Artikel Lengkap *</label>
+                                <textarea id="art-content" rows="6" required placeholder="Tulis isi artikel secara lengkap di sini..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:border-blue-600"></textarea>
+                            </div>
+                            <div class="flex justify-end gap-2">
+                                <button type="button" onclick="closeArticleForm()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-100">Batal</button>
+                                <button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm">Simpan Artikel</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- List Artikel Admin -->
+                    <div id="admin-articles-list" class="divide-y divide-slate-100 border border-slate-200 rounded-2xl overflow-hidden">
+                        <!-- Rendered via JS -->
+                    </div>
+                </div>
+
+                <!-- TAB 2: KELOLA MENU DINAMIS -->
+                <div id="admin-tab-menus" class="hidden space-y-6">
+                    <div>
+                        <h4 class="font-bold text-slate-900 text-lg">Manajemen Menu Navigasi</h4>
+                        <p class="text-xs text-slate-500">Tambahkan menu baru di header. Jika memilih "Halaman/Bagian Baru", kontennya akan otomatis tampil di website.</p>
+                    </div>
+
+                    <div class="grid md:grid-cols-12 gap-6">
+                        <!-- Form Tambah Menu -->
+                        <div class="md:col-span-5 bg-slate-50 p-5 rounded-2xl border border-slate-200 h-fit">
+                            <h5 class="font-bold text-sm text-slate-800 mb-4">Tambah Menu Baru</h5>
+                            <form onsubmit="addCustomMenu(event)" class="space-y-3.5">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Menu *</label>
+                                    <input type="text" id="menu-label" required placeholder="Contoh: Portofolio / Karir" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:border-blue-600">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Jenis Menu *</label>
+                                    <select id="menu-type" onchange="toggleMenuTypeFields()" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:border-blue-600">
+                                        <option value="section">Buat Halaman / Bagian Baru di Web</option>
+                                        <option value="link">Tautan URL / Anchor (#)</option>
+                                    </select>
+                                </div>
+                                
+                                <!-- Jika jenis = link -->
+                                <div id="menu-link-field" class="hidden">
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Target URL / Anchor *</label>
+                                    <input type="text" id="menu-url" placeholder="Contoh: #layanan atau https://..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:border-blue-600">
+                                </div>
+
+                                <!-- Jika jenis = section baru -->
+                                <div id="menu-section-fields" class="space-y-3">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">Judul Bagian Halaman *</label>
+                                        <input type="text" id="menu-sec-title" placeholder="Contoh: Peluang Karir di ADSY" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:border-blue-600">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">Isi Konten Halaman *</label>
+                                        <textarea id="menu-sec-content" rows="4" placeholder="Tulis deskripsi atau informasi lengkap untuk menu ini..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:border-blue-600"></textarea>
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold py-2.5 rounded-xl transition shadow-sm">
+                                    + Tambahkan ke Navigasi
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Daftar Menu Aktif -->
+                        <div class="md:col-span-7 space-y-3">
+                            <h5 class="font-bold text-sm text-slate-800">Struktur Menu Saat Ini</h5>
+                            <div id="admin-menus-list" class="divide-y divide-slate-100 border border-slate-200 rounded-2xl overflow-hidden">
+                                <!-- Rendered via JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 3: EDIT PROFIL PERUSAHAAN -->
+                <div id="admin-tab-profile" class="hidden space-y-6">
+                    <div>
+                        <h4 class="font-bold text-slate-900 text-lg">Pengaturan Profil Perusahaan</h4>
+                        <p class="text-xs text-slate-500">Perbarui teks utama pada bagian Hero dan Tentang Kami.</p>
+                    </div>
+
+                    <form onsubmit="saveCompanyProfile(event)" class="space-y-4 max-w-3xl">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Headline Utama (Hero Title)</label>
+                            <input type="text" id="prof-hero-title" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-blue-600">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Sub-headline Hero</label>
+                            <textarea id="prof-hero-subtitle" rows="2" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-blue-600"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Judul Bagian Tentang Kami</label>
+                            <input type="text" id="prof-about-heading" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-blue-600">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Deskripsi Profil Perusahaan</label>
+                            <textarea id="prof-about-desc" rows="3" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-blue-600"></textarea>
+                        </div>
+                        <div class="grid sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Visi Perusahaan</label>
+                                <textarea id="prof-vision" rows="3" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-blue-600"></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Misi Perusahaan</label>
+                                <textarea id="prof-mission" rows="3" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-blue-600"></textarea>
+                            </div>
+                        </div>
+                        <button type="submit" class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-6 py-3 rounded-xl transition shadow-sm">
+                            <i data-lucide="save" class="w-4 h-4"></i> Simpan Perubahan Profil
+                        </button>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
+    <script>
+        // 1. DEFAULT INITIAL DATA FOR ADSY INDONESIA
+        const DEFAULT_DATA = {
+            profile: {
+                heroTitle: "Mendorong Inovasi Bisnis Melalui Teknologi Masa Depan.",
+                heroSubtitle: "ADSY Indonesia hadir mendampingi perusahaan dan institusi di seluruh nusantara untuk berakselerasi di era digital melalui rekayasa perangkat lunak, komputasi awan, dan strategi data yang terukur.",
+                aboutHeading: "Membangun Fondasi Digital yang Tangguh untuk Pertumbuhan Berkelanjutan",
+                aboutDescription: "Didirikan dengan semangat untuk menjembatani kesenjangan teknologi di Indonesia, ADSY Indonesia berkembang menjadi firma konsultan teknologi dan pengembang solusi digital terkemuka. Kami memadukan keahlian rekayasa perangkat lunak modern dengan pemahaman mendalam mengenai dinamika pasar lokal.",
+                vision: "Menjadi katalisator utama transformasi digital di Asia Tenggara melalui solusi teknologi yang inklusif, aman, dan berdampak nyata.",
+                mission: "Menghadirkan arsitektur sistem berstandar global, memberdayakan talenta digital lokal, dan mengutamakan keberhasilan jangka panjang mitra."
+            },
+            menus: [
+                { id: 'm-1', label: 'Beranda', href: '#beranda', type: 'core', isCustomSection: false },
+                { id: 'm-2', label: 'Tentang Kami', href: '#tentang', type: 'core', isCustomSection: false },
+                { id: 'm-3', label: 'Layanan', href: '#layanan', type: 'core', isCustomSection: false },
+                { id: 'm-4', label: 'Artikel', href: '#artikel', type: 'core', isCustomSection: false },
+                { id: 'm-5', label: 'Kontak', href: '#kontak', type: 'core', isCustomSection: false }
+            ],
+            articles: [
+                {
+                    id: 'art-1',
+                    title: 'Strategi Modernisasi Infrastruktur IT untuk Perusahaan Menengah di Indonesia',
+                    category: 'Transformasi Digital',
+                    author: 'Andi Pratama, Principal Architect',
+                    date: '10 Desember 2026',
+                    readTime: '5 menit baca',
+                    image: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=900&q=80',
+                    summary: 'Bagaimana perusahaan lokal dapat beralih dari sistem warisan (legacy) menuju arsitektur cloud-native secara bertahap tanpa mengganggu operasional harian.',
+                    content: `Transformasi digital bukan sekadar memindahkan server fisik ke komputasi awan. Bagi banyak perusahaan berkembang di Indonesia, tantangan terbesar adalah menjaga kelangsungan operasional harian sembari memperbarui fondasi teknologi yang sudah menua.\n\nDi ADSY Indonesia, kami menerapkan pendekatan bertahap (phased modernization). Langkah pertama adalah melakukan audit menyeluruh terhadap beban kerja aplikasi yang ada untuk mengidentifikasi bottleneck utama.\n\nSelanjutnya, perusahaan dapat menerapkan pola Strangler Fig—membangun layanan-layanan baru berbasis microservices di atas infrastruktur cloud modern sambil perlahan memensiunkan modul lama. Pendekatan ini terbukti menekan risiko kegagalan sistem hingga 70% sekaligus mempercepat peluncuran fitur baru ke pasar.`
+                },
+                {
+                    id: 'art-2',
+                    title: 'Penerapan Kecerdasan Buatan (AI) Praktis dalam Analitik Operasional & Layanan Pelanggan',
+                    category: 'Inovasi & Data',
+                    author: 'Siti Rahmawati, Head of Data',
+                    date: '04 Desember 2026',
+                    readTime: '4 menit baca',
+                    image: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=900&q=80',
+                    summary: 'Mengoptimalkan pengambilan keputusan berbasis data dan otomatisasi respons pelanggan menggunakan model bahasa dan analitik prediktif.',
+                    content: `Dalam dua tahun terakhir, adopsi kecerdasan buatan di sektor korporasi Indonesia mengalami lonjakan signifikan. Namun, kunci keberhasilan implementasi AI terletak pada kualitas tata kelola data (data governance) yang dimiliki perusahaan.\n\nTanpa pipeline data yang bersih dan terstruktur, model AI tercanggih sekalipun tidak akan memberikan rekomendasi bisnis yang akurat. Oleh karena itu, pembangunan Data Warehouse yang terintegrasi menjadi langkah wajib pertama.\n\nSetelah fondasi data siap, perusahaan dapat memanfaatkan analitik prediktif untuk memproyeksikan permintaan rantai pasok maupun asisten virtual berbasis pengetahuan internal perusahaan untuk mempercepat waktu respons tim layanan pelanggan.`
+                },
+                {
+                    id: 'art-3',
+                    title: 'Membangun Budaya Keamanan Siber (Zero Trust) di Era Kerja Hibrida',
+                    category: 'Keamanan Siber',
+                    author: 'Dimas Saputra, Security Lead',
+                    date: '25 November 2026',
+                    readTime: '6 menit baca',
+                    image: 'https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&w=900&q=80',
+                    summary: 'Mengapa pendekatan perimeter jaringan tradisional tidak lagi memadai dan bagaimana prinsip Zero Trust melindungi aset digital perusahaan.',
+                    content: `Ketika karyawan mengakses aplikasi perusahaan dari berbagai lokasi dan perangkat, batas jaringan kantor tradisional menjadi kabur. Model keamanan lama yang mempercayai setiap perangkat di dalam jaringan internal kini menjadi celah kerentanan utama.\n\nArsitektur Zero Trust mengusung prinsip sederhana namun tegas: "Jangan pernah percaya, selalu verifikasi" (Never Trust, Always Verify). Setiap permintaan akses ke sistem harus melalui autentikasi multi-faktor (MFA), verifikasi kesehatan perangkat, dan pembatasan hak akses minimal (least privilege).\n\nADSY Indonesia membantu organisasi mengimplementasikan standar keamanan berlapis sesuai regulasi perlindungan data pribadi yang berlaku di Indonesia.`
+                }
+            ]
+        };
+
+        // 2. APPLICATION STATE
+        let appState = {
+            isAdmin: false,
+            activeCategory: 'Semua',
+            profile: {},
+            menus: [],
+            articles: []
+        };
+
+        // 3. INITIALIZATION & STORAGE MANAGEMENT
+        function initApp() {
+            const savedProfile = localStorage.getItem('adsy_profile');
+            const savedMenus = localStorage.getItem('adsy_menus');
+            const savedArticles = localStorage.getItem('adsy_articles');
+            const savedSession = sessionStorage.getItem('adsy_admin_logged_in');
+
+            appState.profile = savedProfile ? JSON.parse(savedProfile) : { ...DEFAULT_DATA.profile };
+            appState.menus = savedMenus ? JSON.parse(savedMenus) : [...DEFAULT_DATA.menus];
+            appState.articles = savedArticles ? JSON.parse(savedArticles) : [...DEFAULT_DATA.articles];
+            appState.isAdmin = savedSession === 'true';
+
+            renderAll();
+        }
+
+        function saveStateToStorage() {
+            localStorage.setItem('adsy_profile', JSON.stringify(appState.profile));
+            localStorage.setItem('adsy_menus', JSON.stringify(appState.menus));
+            localStorage.setItem('adsy_articles', JSON.stringify(appState.articles));
+        }
+
+        function resetDemoData() {
+            appState.profile = { ...DEFAULT_DATA.profile };
+            appState.menus = [...DEFAULT_DATA.menus];
+            appState.articles = [...DEFAULT_DATA.articles];
+            saveStateToStorage();
+            renderAll();
+            renderAdminLists();
+            showToast('Seluruh data dikembalikan ke pengaturan awal.', 'info');
+        }
+
+        // 4. RENDER PUBLIC UI
+        function renderAll() {
+            renderAdminUIState();
+            renderProfile();
+            renderNavigation();
+            renderCustomSections();
+            renderArticles();
+            lucide.createIcons();
+        }
+
+        function renderAdminUIState() {
+            const toolbar = document.getElementById('admin-toolbar');
+            const headerBtn = document.getElementById('header-admin-btn');
+            const headerLabel = document.getElementById('header-admin-label');
+
+            if (appState.isAdmin) {
+                toolbar.classList.remove('hidden');
+                headerBtn.classList.add('text-blue-700', 'bg-blue-50', 'border-blue-200');
+                headerLabel.textContent = 'Panel Admin';
+            } else {
+                toolbar.classList.add('hidden');
+                headerBtn.classList.remove('text-blue-700', 'bg-blue-50', 'border-blue-200');
+                headerLabel.textContent = 'Admin';
+            }
+        }
+
+        function renderProfile() {
+            document.getElementById('hero-title').textContent = appState.profile.heroTitle;
+            document.getElementById('hero-subtitle').textContent = appState.profile.heroSubtitle;
+            document.getElementById('about-heading').textContent = appState.profile.aboutHeading;
+            document.getElementById('about-description').textContent = appState.profile.aboutDescription;
+            document.getElementById('about-vision').textContent = appState.profile.vision;
+            document.getElementById('about-mission').textContent = appState.profile.mission;
+        }
+
+        function renderNavigation() {
+            const desktopNav = document.getElementById('desktop-nav-links');
+            const mobileNav = document.getElementById('mobile-nav-panel');
+
+            desktopNav.innerHTML = appState.menus.map(menu => `
+                <a href="${menu.href}" class="px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-blue-700 hover:bg-blue-50/60 transition">
+                    ${escapeHTML(menu.label)}
+                </a>
+            `).join('');
+
+            mobileNav.innerHTML = appState.menus.map(menu => `
+                <a href="${menu.href}" onclick="toggleMobileMenu()" class="block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-blue-50 hover:text-blue-700">
+                    ${escapeHTML(menu.label)}
+                </a>
+            `).join('');
+        }
+
+        function renderCustomSections() {
+            const container = document.getElementById('custom-sections-container');
+            const customPages = appState.menus.filter(m => m.isCustomSection);
+
+            if (customPages.length === 0) {
+                container.innerHTML = '';
+                return;
+            }
+
+            container.innerHTML = customPages.map((sec, idx) => {
+                const sectionId = sec.href.replace('#', '');
+                const bgClass = idx % 2 === 0 ? 'bg-white' : 'bg-slate-50';
+                return `
+                    <section id="${sectionId}" class="py-20 ${bgClass} border-t border-slate-200/60">
+                        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+                            <div class="bg-gradient-to-br from-slate-50 to-blue-50/40 rounded-3xl p-8 sm:p-12 border border-slate-200/80 shadow-sm">
+                                <span class="inline-block px-3 py-1 rounded-full bg-blue-100 text-blue-700 text-xs font-semibold uppercase tracking-wide mb-3">
+                                    ${escapeHTML(sec.label)}
+                                </span>
+                                <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mb-5">${escapeHTML(sec.sectionTitle)}</h2>
+                                <div class="text-slate-600 leading-relaxed space-y-4 whitespace-pre-line text-base">
+                                    ${escapeHTML(sec.sectionContent)}
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                `;
+            }).join('');
+        }
+
+        function renderArticles() {
+            const filtersContainer = document.getElementById('article-category-filters');
+            const gridContainer = document.getElementById('articles-grid');
+
+            // Extract unique categories
+            const categories = ['Semua', ...new Set(appState.articles.map(a => a.category))];
+            
+            filtersContainer.innerHTML = categories.map(cat => {
+                const isActive = appState.activeCategory === cat;
+                const activeClasses = isActive 
+                    ? 'bg-blue-700 text-white shadow-sm' 
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200';
+                return `
+                    <button onclick="filterArticles('${escapeHTML(cat)}')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${activeClasses}">
+                        ${escapeHTML(cat)}
+                    </button>
+                `;
+            }).join('');
+
+            const filteredArticles = appState.activeCategory === 'Semua'
+                ? appState.articles
+                : appState.articles.filter(a => a.category === appState.activeCategory);
+
+            if (filteredArticles.length === 0) {
+                gridContainer.innerHTML = `
+                    <div class="col-span-full text-center py-12 bg-slate-50 rounded-2xl border border-dashed border-slate-300">
+                        <p class="text-slate-500 text-sm">Belum ada artikel pada kategori ini.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            gridContainer.innerHTML = filteredArticles.map(art => `
+                <article class="group bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col">
+                    <div class="relative h-48 overflow-hidden bg-slate-800">
+                        <img src="${art.image || 'https://placehold.co/800x450/1e3a8a/ffffff?text=ADSY+Indonesia'}" 
+                             onerror="this.src='https://placehold.co/800x450/1e3a8a/ffffff?text=ADSY+Indonesia'" 
+                             alt="${escapeHTML(art.title)}" 
+                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-slate-900/80 backdrop-blur-md text-white text-[11px] font-semibold">
+                            ${escapeHTML(art.category)}
+                        </span>
+                    </div>
+                    <div class="p-6 flex-1 flex flex-col">
+                        <div class="flex items-center gap-2 text-xs text-slate-400 mb-2.5">
+                            <span>${escapeHTML(art.date)}</span>
+                            <span>•</span>
+                            <span>${escapeHTML(art.readTime || '4 menit baca')}</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 group-hover:text-blue-700 transition-colors line-clamp-2 mb-3">
+                            <button onclick="openArticleReader('${art.id}')" class="text-left focus:outline-none">
+                                ${escapeHTML(art.title)}
+                            </button>
+                        </h3>
+                        <p class="text-slate-600 text-sm line-clamp-3 mb-5 flex-1 leading-relaxed">
+                            ${escapeHTML(art.summary)}
+                        </p>
+                        <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
+                            <span class="text-xs font-medium text-slate-500 truncate max-w-[160px]">${escapeHTML(art.author)}</span>
+                            <button onclick="openArticleReader('${art.id}')" class="inline-flex items-center gap-1 text-xs font-bold text-blue-700 hover:text-blue-800">
+                                Baca Selengkapnya
+                                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+            
+            lucide.createIcons();
+        }
+
+        function filterArticles(category) {
+            appState.activeCategory = category;
+            renderArticles();
+        }
+
+        // 5. PUBLIC ARTICLE READER MODAL
+        function openArticleReader(articleId) {
+            const article = appState.articles.find(a => a.id === articleId);
+            if (!article) return;
+
+            document.getElementById('reader-image').src = article.image || 'https://placehold.co/800x400/1e3a8a/ffffff?text=ADSY+Indonesia';
+            document.getElementById('reader-category').textContent = article.category;
+            document.getElementById('reader-title').textContent = article.title;
+            document.getElementById('reader-author').textContent = article.author;
+            document.getElementById('reader-date').textContent = article.date;
+            document.getElementById('reader-readtime').textContent = article.readTime || '4 menit baca';
+            document.getElementById('reader-content').textContent = article.content;
+
+            document.getElementById('article-reader-modal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeArticleReader() {
+            document.getElementById('article-reader-modal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        // 6. AUTHENTICATION FLOW
+        function handleAdminTrigger() {
+            if (appState.isAdmin) {
+                openAdminDashboard('articles');
+            } else {
+                document.getElementById('login-error-msg').classList.add('hidden');
+                document.getElementById('admin-login-modal').classList.remove('hidden');
+            }
+        }
+
+        function closeLoginModal() {
+            document.getElementById('admin-login-modal').classList.add('hidden');
+        }
+
+        function processAdminLogin(event) {
+            event.preventDefault();
+            const user = document.getElementById('login-username').value.trim();
+            const pass = document.getElementById('login-password').value.trim();
+            const errorEl = document.getElementById('login-error-msg');
+
+            if (user === 'admin' && pass === 'admin123') {
+                appState.isAdmin = true;
+                sessionStorage.setItem('adsy_admin_logged_in', 'true');
+                closeLoginModal();
+                renderAdminUIState();
+                openAdminDashboard('articles');
+                showToast('Selamat datang kembali, Administrator ADSY!', 'success');
+                document.getElementById('login-username').value = '';
+                document.getElementById('login-password').value = '';
+            } else {
+                errorEl.textContent = 'Username atau password salah. Gunakan admin / admin123.';
+                errorEl.classList.remove('hidden');
+            }
+        }
+
+        function logoutAdmin() {
+            appState.isAdmin = false;
+            sessionStorage.removeItem('adsy_admin_logged_in');
+            closeAdminDashboard();
+            renderAdminUIState();
+            showToast('Anda telah keluar dari mode Admin.', 'info');
+        }
+
+        // 7. ADMIN CMS DASHBOARD LOGIC
+        function openAdminDashboard(defaultTab = 'articles') {
+            if (!appState.isAdmin) return;
+            document.getElementById('admin-dashboard-modal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            switchAdminTab(defaultTab);
+            renderAdminLists();
+        }
+
+        function closeAdminDashboard() {
+            document.getElementById('admin-dashboard-modal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        function switchAdminTab(tabName) {
+            const tabs = ['articles', 'menus', 'profile'];
+            tabs.forEach(t => {
+                const panel = document.getElementById(`admin-tab-${t}`);
+                const btn = document.getElementById(`tab-btn-${t}`);
+                if (t === tabName) {
+                    panel.classList.remove('hidden');
+                    btn.classList.add('border-blue-600', 'text-blue-700', 'bg-white');
+                    btn.classList.remove('border-transparent', 'text-slate-500');
+                } else {
+                    panel.classList.add('hidden');
+                    btn.classList.remove('border-blue-600', 'text-blue-700', 'bg-white');
+                    btn.classList.add('border-transparent', 'text-slate-500');
+                }
+            });
+
+            if (tabName === 'profile') {
+                document.getElementById('prof-hero-title').value = appState.profile.heroTitle;
+                document.getElementById('prof-hero-subtitle').value = appState.profile.heroSubtitle;
+                document.getElementById('prof-about-heading').value = appState.profile.aboutHeading;
+                document.getElementById('prof-about-desc').value = appState.profile.aboutDescription;
+                document.getElementById('prof-vision').value = appState.profile.vision;
+                document.getElementById('prof-mission').value = appState.profile.mission;
+            }
+        }
+
+        function renderAdminLists() {
+            // 1. Render Admin Articles List
+            const artList = document.getElementById('admin-articles-list');
+            artList.innerHTML = appState.articles.map(art => `
+                <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50 transition">
+                    <div class="space-y-1">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 text-[11px] font-semibold">${escapeHTML(art.category)}</span>
+                            <span class="text-xs text-slate-400">${escapeHTML(art.date)}</span>
+                        </div>
+                        <h6 class="font-bold text-slate-900 text-sm">${escapeHTML(art.title)}</h6>
+                        <p class="text-xs text-slate-500 line-clamp-1">${escapeHTML(art.summary)}</p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button onclick="editArticle('${art.id}')" class="px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 text-xs font-semibold transition">
+                            Edit
+                        </button>
+                        <button onclick="deleteArticle('${art.id}')" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition">
+                            Hapus
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+            // 2. Render Admin Menus List
+            const menuList = document.getElementById('admin-menus-list');
+            menuList.innerHTML = appState.menus.map(menu => `
+                <div class="p-3.5 flex items-center justify-between gap-3 hover:bg-slate-50">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold text-sm text-slate-800">${escapeHTML(menu.label)}</span>
+                            ${menu.type === 'core' 
+                                ? '<span class="text-[10px] px-2 py-0.5 rounded bg-slate-100 text-slate-500 font-medium">Bawaan</span>' 
+                                : '<span class="text-[10px] px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-medium">Menu Tambahan</span>'}
+                        </div>
+                        <span class="text-xs text-slate-400">${escapeHTML(menu.href)} ${menu.isCustomSection ? '• Halaman Konten Kustom' : ''}</span>
+                    </div>
+                    ${menu.type !== 'core' ? `
+                        <button onclick="deleteCustomMenu('${menu.id}')" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition">
+                            Hapus
+                        </button>
+                    ` : '<span class="text-xs text-slate-300 italic">Terkunci</span>'}
+                </div>
+            `).join('');
+        }
+
+        // 8. ARTICLE CRUD OPERATIONS
+        function openArticleForm() {
+            document.getElementById('edit-article-id').value = '';
+            document.getElementById('article-form-title').textContent = 'Tulis Artikel Baru';
+            document.getElementById('art-title').value = '';
+            document.getElementById('art-category').value = 'Teknologi';
+            document.getElementById('art-author').value = 'Tim Redaksi ADSY';
+            document.getElementById('art-image').value = '';
+            document.getElementById('art-summary').value = '';
+            document.getElementById('art-content').value = '';
+            document.getElementById('article-editor-box').classList.remove('hidden');
+        }
+
+        function closeArticleForm() {
+            document.getElementById('article-editor-box').classList.add('hidden');
+        }
+
+        function editArticle(id) {
+            const art = appState.articles.find(a => a.id === id);
+            if (!art) return;
+
+            document.getElementById('edit-article-id').value = art.id;
+            document.getElementById('article-form-title').textContent = 'Edit Artikel';
+            document.getElementById('art-title').value = art.title;
+            document.getElementById('art-category').value = art.category;
+            document.getElementById('art-author').value = art.author;
+            document.getElementById('art-image').value = art.image || '';
+            document.getElementById('art-summary').value = art.summary;
+            document.getElementById('art-content').value = art.content;
+            document.getElementById('article-editor-box').classList.remove('hidden');
+        }
+
+        function saveArticle(event) {
+            event.preventDefault();
+            const id = document.getElementById('edit-article-id').value;
+            const title = document.getElementById('art-title').value.trim();
+            const category = document.getElementById('art-category').value.trim();
+            const author = document.getElementById('art-author').value.trim() || 'Tim Redaksi ADSY';
+            const image = document.getElementById('art-image').value.trim() || 'https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=900&q=80';
+            const summary = document.getElementById('art-summary').value.trim();
+            const content = document.getElementById('art-content').value.trim();
+
+            const wordCount = content.split(/\s+/).length;
+            const readTime = `${Math.max(1, Math.ceil(wordCount / 200))} menit baca`;
+
+            if (id) {
+                // Update existing
+                const index = appState.articles.findIndex(a => a.id === id);
+                if (index !== -1) {
+                    appState.articles[index] = {
+                        ...appState.articles[index],
+                        title, category, author, image, summary, content, readTime
+                    };
+                    showToast('Artikel berhasil diperbarui!', 'success');
+                }
+            } else {
+                // Create new
+                const today = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
+                const newArticle = {
+                    id: 'art-' + Date.now(),
+                    title,
+                    category,
+                    author,
+                    date: today,
+                    readTime,
+                    image,
+                    summary,
+                    content
+                };
+                appState.articles.unshift(newArticle);
+                showToast('Artikel baru berhasil dipublikasikan!', 'success');
+            }
+
+            saveStateToStorage();
+            closeArticleForm();
+            renderArticles();
+            renderAdminLists();
+        }
+
+        function deleteArticle(id) {
+            appState.articles = appState.articles.filter(a => a.id !== id);
+            saveStateToStorage();
+            renderArticles();
+            renderAdminLists();
+            showToast('Artikel telah dihapus.', 'info');
+        }
+
+        // 9. DYNAMIC MENU MANAGEMENT
+        function toggleMenuTypeFields() {
+            const type = document.getElementById('menu-type').value;
+            const linkField = document.getElementById('menu-link-field');
+            const secFields = document.getElementById('menu-section-fields');
+
+            if (type === 'link') {
+                linkField.classList.remove('hidden');
+                secFields.classList.add('hidden');
+                document.getElementById('menu-url').required = true;
+                document.getElementById('menu-sec-title').required = false;
+                document.getElementById('menu-sec-content').required = false;
+            } else {
+                linkField.classList.add('hidden');
+                secFields.classList.remove('hidden');
+                document.getElementById('menu-url').required = false;
+                document.getElementById('menu-sec-title').required = true;
+                document.getElementById('menu-sec-content').required = true;
+            }
+        }
+
+        function addCustomMenu(event) {
+            event.preventDefault();
+            const label = document.getElementById('menu-label').value.trim();
+            const type = document.getElementById('menu-type').value;
+
+            let newMenu = {
+                id: 'menu-' + Date.now(),
+                label,
+                type: 'custom',
+                isCustomSection: false,
+                href: '#'
+            };
+
+            if (type === 'link') {
+                newMenu.href = document.getElementById('menu-url').value.trim() || '#beranda';
+            } else {
+                const slug = label.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + Math.floor(Math.random() * 100);
+                newMenu.isCustomSection = true;
+                newMenu.href = '#' + slug;
+                newMenu.sectionTitle = document.getElementById('menu-sec-title').value.trim();
+                newMenu.sectionContent = document.getElementById('menu-sec-content').value.trim();
+            }
+
+            // Insert before 'Kontak' if exists, else push at end
+            const kontakIndex = appState.menus.findIndex(m => m.id === 'm-5');
+            if (kontakIndex !== -1) {
+                appState.menus.splice(kontakIndex, 0, newMenu);
+            } else {
+                appState.menus.push(newMenu);
+            }
+
+            saveStateToStorage();
+            renderNavigation();
+            renderCustomSections();
+            renderAdminLists();
+
+            // Reset form
+            document.getElementById('menu-label').value = '';
+            document.getElementById('menu-url').value = '';
+            document.getElementById('menu-sec-title').value = '';
+            document.getElementById('menu-sec-content').value = '';
+            showToast(`Menu "${label}" berhasil ditambahkan ke navigasi!`, 'success');
+        }
+
+        function deleteCustomMenu(id) {
+            appState.menus = appState.menus.filter(m => m.id !== id);
+            saveStateToStorage();
+            renderNavigation();
+            renderCustomSections();
+            renderAdminLists();
+            showToast('Menu berhasil dihapus.', 'info');
+        }
+
+        // 10. COMPANY PROFILE UPDATE
+        function saveCompanyProfile(event) {
+            event.preventDefault();
+            appState.profile = {
+                heroTitle: document.getElementById('prof-hero-title').value.trim(),
+                heroSubtitle: document.getElementById('prof-hero-subtitle').value.trim(),
+                aboutHeading: document.getElementById('prof-about-heading').value.trim(),
+                aboutDescription: document.getElementById('prof-about-desc').value.trim(),
+                vision: document.getElementById('prof-vision').value.trim(),
+                mission: document.getElementById('prof-mission').value.trim()
+            };
+            saveStateToStorage();
+            renderProfile();
+            showToast('Profil perusahaan berhasil diperbarui!', 'success');
+        }
+
+        // 11. UTILITIES & INTERACTIONS
+        function toggleMobileMenu() {
+            const panel = document.getElementById('mobile-nav-panel');
+            panel.classList.toggle('hidden');
+        }
+
+        function handleContactSubmit(event) {
+            event.preventDefault();
+            event.target.reset();
+            showToast('Terima kasih! Pesan Anda telah diterima tim ADSY Indonesia.', 'success');
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const colors = type === 'success' 
+                ? 'bg-emerald-600 text-white' 
+                : 'bg-slate-900 text-white border border-slate-700';
+
+            toast.className = `${colors} px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2.5 pointer-events-auto transition-all transform translate-y-0 opacity-100`;
+            toast.innerHTML = `<span>${escapeHTML(message)}</span>`;
+            
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        function escapeHTML(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // Start App
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>

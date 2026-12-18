@@ -21,15 +21,10 @@
                         sans: ['Inter', 'sans-serif'],
                     },
                     colors: {
-                        brand: {
-                            50: '#eff6ff',
-                            100: '#dbeafe',
-                            500: '#3b82f6',
-                            600: '#2563eb',
-                            700: '#1d4ed8',
-                            800: '#1e40af',
-                            900: '#0f172a',
-                        }
+                        blue:{50:'#e8f7fc',100:'#c8ebf7',200:'#93d8ef',300:'#5cc3e6',400:'#26adda',500:'#0098c9',600:'#0084b0',700:'#006a8f',800:'#0b4f7a',900:'#0b2f5c'},
+                        indigo:{50:'#eef3fb',100:'#dbe6f7',500:'#2f63b8',600:'#1b4f9c',700:'#143d7c'},
+                        slate:{800:'#13315c',900:'#0b2447',950:'#071832'},
+                        sun:{300:'#ffdf5c',400:'#ffc800',500:'#f2b600'}
                     }
                 }
             }
@@ -56,10 +51,18 @@
             -webkit-backdrop-filter: blur(12px);
         }
         .hero-pattern {
-            background-color: #0f172a;
-            background-image: radial-gradient(at 80% 0%, rgba(37, 99, 235, 0.25) 0px, transparent 50%),
-                              radial-gradient(at 0% 50%, rgba(30, 64, 175, 0.2) 0px, transparent 50%);
+            background-color:#0b2447;
+            background-image: radial-gradient(at 85% 5%, rgba(0,152,201,.5) 0, transparent 50%),
+                              radial-gradient(at 0% 95%, rgba(255,200,0,.14) 0, transparent 45%),
+                              linear-gradient(160deg,#0b2447 0%,#0e3a73 100%);
         }
+        .reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
+        .reveal.in{opacity:1;transform:none}
+        @keyframes fadeIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+        .animate-fadeIn{animation:fadeIn .25s ease}
+        @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+        .floaty{animation:floaty 5s ease-in-out infinite}
+        @media (prefers-reduced-motion: reduce){.reveal{opacity:1;transform:none;transition:none}.floaty{animation:none}}
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased selection:bg-blue-600 selection:text-white">
@@ -83,6 +86,9 @@
                 <button onclick="openAdminDashboard('menus')" class="inline-flex items-center gap-1.5 text-xs font-medium bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded-lg transition shadow-sm">
                     <i data-lucide="menu" class="w-3.5 h-3.5"></i> Kelola Menu
                 </button>
+                <button onclick="openAdminDashboard('jobs')" class="inline-flex items-center gap-1.5 text-xs font-bold bg-sun-400 hover:bg-sun-300 text-slate-900 px-3 py-1.5 rounded-lg transition shadow-sm">
+                    <i data-lucide="briefcase" class="w-3.5 h-3.5"></i> Kelola Loker
+                </button>
                 <button onclick="openAdminDashboard('profile')" class="inline-flex items-center gap-1.5 text-xs font-medium bg-slate-700 hover:bg-slate-600 text-white px-3 py-1.5 rounded-lg transition shadow-sm">
                     <i data-lucide="building-2" class="w-3.5 h-3.5"></i> Edit Profil
                 </button>
@@ -95,17 +101,13 @@
 
     <!-- ==================== HEADER / PUBLIC NAVIGATION ==================== -->
     <header class="sticky top-0 z-40 glass-nav border-b border-slate-200/80 transition-all" id="main-header">
+        <div class="h-1 bg-gradient-to-r from-blue-500 via-sun-400 to-indigo-600"></div>
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-16 sm:h-20">
                 <!-- Company Brand Logo -->
                 <a href="#beranda" class="flex items-center gap-3 group">
-                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-700 to-slate-900 flex items-center justify-center text-white font-extrabold text-xl shadow-md group-hover:scale-105 transition-transform">
-                        A
-                    </div>
-                    <div>
-                        <span class="text-xl font-extrabold tracking-tight text-slate-900 block leading-none">ADSY</span>
-                        <span class="text-[11px] font-semibold tracking-widest text-blue-600 uppercase">Indonesia</span>
-                    </div>
+                    <img data-logo alt="Logo ADSY Indonesia" class="h-11 sm:h-12 w-auto mix-blend-multiply group-hover:scale-105 transition-transform">
+                    <span class="hidden sm:block pl-3 border-l border-slate-300 text-[11px] font-bold tracking-[0.25em] text-blue-600 uppercase">Indonesia</span>
                 </a>
 
                 <!-- Desktop Dynamic Navigation -->
@@ -138,50 +140,49 @@
     <!-- ==================== MAIN PUBLIC CONTENT ==================== -->
     <main>
         <!-- 1. HERO SECTION -->
-        <section id="beranda" class="hero-pattern text-white relative overflow-hidden py-20 sm:py-28 lg:py-32">
+        <section id="beranda" class="hero-pattern text-white relative overflow-hidden pt-16 pb-28 sm:pt-24 sm:pb-36">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-                <div class="max-w-3xl">
-                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-400/20 text-blue-300 text-xs font-semibold tracking-wide uppercase mb-6">
-                        <span class="w-2 h-2 rounded-full bg-blue-400"></span>
-                        Mitra Transformasi Digital Terpercaya
+                <div class="grid lg:grid-cols-12 gap-12 items-center">
+                    <div class="lg:col-span-7">
+                        <a href="#karir" class="inline-flex items-center gap-2 pl-1.5 pr-4 py-1.5 rounded-full bg-white/10 border border-white/15 text-sm text-white hover:bg-white/15 transition mb-6">
+                            <span class="px-2.5 py-0.5 rounded-full bg-sun-400 text-slate-900 text-[11px] font-bold uppercase">Baru</span>
+                            Lowongan kerja dibuka &mdash; yuk gabung!
+                            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                        </a>
+                        <h1 id="hero-title" class="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight mb-5">
+                            Mendorong Inovasi Bisnis Melalui Teknologi Masa Depan.
+                        </h1>
+                        <div class="w-20 h-1.5 rounded-full bg-sun-400 mb-6"></div>
+                        <p id="hero-subtitle" class="text-base sm:text-lg text-blue-100/90 leading-relaxed mb-10 max-w-2xl">
+                            ADSY Indonesia hadir mendampingi perusahaan dan institusi di seluruh nusantara.
+                        </p>
+                        <div class="flex flex-wrap items-center gap-4">
+                            <a href="#layanan" class="inline-flex items-center gap-2 bg-sun-400 hover:bg-sun-300 text-slate-900 font-bold px-6 py-3.5 rounded-xl shadow-lg shadow-sun-400/20 transition-all">
+                                Jelajahi Layanan <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                            </a>
+                            <a href="#karir" class="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white border border-white/20 font-semibold px-6 py-3.5 rounded-xl backdrop-blur-sm transition-all">
+                                <i data-lucide="briefcase" class="w-4 h-4"></i> Lihat Lowongan
+                            </a>
+                        </div>
                     </div>
-                    <h1 id="hero-title" class="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight mb-6">
-                        Mendorong Inovasi Bisnis Melalui Teknologi Masa Depan.
-                    </h1>
-                    <p id="hero-subtitle" class="text-base sm:text-lg lg:text-xl text-slate-300 leading-relaxed mb-10 max-w-2xl">
-                        ADSY Indonesia hadir mendampingi perusahaan dan institusi di seluruh nusantara untuk berakselerasi di era digital melalui rekayasa perangkat lunak, komputasi awan, dan strategi data yang terukur.
-                    </p>
-                    <div class="flex flex-wrap items-center gap-4">
-                        <a href="#layanan" class="inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-500 text-white font-semibold px-6 py-3.5 rounded-xl shadow-lg shadow-blue-600/25 transition-all">
-                            Jelajahi Layanan
-                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
-                        </a>
-                        <a href="#artikel" class="inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white/15 text-white border border-white/15 font-semibold px-6 py-3.5 rounded-xl backdrop-blur-sm transition-all">
-                            Baca Wawasan & Artikel
-                        </a>
+                    <div class="lg:col-span-5 hidden lg:flex justify-center relative">
+                        <div class="absolute -inset-6 rounded-full bg-blue-500/20 blur-3xl"></div>
+                        <div class="relative bg-white rounded-[2rem] p-10 shadow-2xl floaty">
+                            <img data-logo alt="Logo ADSY Indonesia" class="w-56 h-auto">
+                        </div>
+                        <div class="absolute -left-2 top-10 bg-white text-slate-900 rounded-2xl px-4 py-2.5 shadow-xl flex items-center gap-2 text-xs font-bold"><i data-lucide="code-2" class="w-4 h-4 text-blue-600"></i> Software Engineering</div>
+                        <div class="absolute -right-2 top-1/2 bg-white text-slate-900 rounded-2xl px-4 py-2.5 shadow-xl flex items-center gap-2 text-xs font-bold"><i data-lucide="cloud" class="w-4 h-4 text-blue-600"></i> Cloud & DevOps</div>
+                        <div class="absolute left-6 bottom-2 bg-sun-400 text-slate-900 rounded-2xl px-4 py-2.5 shadow-xl flex items-center gap-2 text-xs font-bold"><i data-lucide="bar-chart-3" class="w-4 h-4"></i> Data & AI</div>
                     </div>
                 </div>
-
-                <!-- Key Metrics Bar -->
-                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mt-16 pt-10 border-t border-white/10">
-                    <div class="bg-white/5 backdrop-blur-sm rounded-2xl p-5 border border-white/10">
-                        <div class="text-2xl sm:text-3xl font-extrabold text-white mb-1">120+</div>
-                        <div class="text-xs sm:text-sm text-slate-400">Proyek Enterprise Selesai</div>
-                    </div>
-                    <div class="bg-white/5 backdrop-blur-sm rounded-2xl p-5 border border-white/10">
-                        <div class="text-2xl sm:text-3xl font-extrabold text-blue-400 mb-1">98%</div>
-                        <div class="text-xs sm:text-sm text-slate-400">Tingkat Kepuasan Klien</div>
-                    </div>
-                    <div class="bg-white/5 backdrop-blur-sm rounded-2xl p-5 border border-white/10">
-                        <div class="text-2xl sm:text-3xl font-extrabold text-white mb-1">8+ Tahun</div>
-                        <div class="text-xs sm:text-sm text-slate-400">Pengalaman Industri IT</div>
-                    </div>
-                    <div class="bg-white/5 backdrop-blur-sm rounded-2xl p-5 border border-white/10">
-                        <div class="text-2xl sm:text-3xl font-extrabold text-blue-400 mb-1">24/7</div>
-                        <div class="text-xs sm:text-sm text-slate-400">Dukungan Teknis Terdedikasi</div>
-                    </div>
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mt-16">
+                    <div class="bg-white/5 backdrop-blur-sm rounded-2xl p-5 border border-white/10"><div class="text-2xl sm:text-3xl font-extrabold mb-1">120+</div><div class="text-xs sm:text-sm text-blue-100/70">Proyek Enterprise Selesai</div></div>
+                    <div class="bg-white/5 backdrop-blur-sm rounded-2xl p-5 border border-white/10"><div class="text-2xl sm:text-3xl font-extrabold text-sun-400 mb-1">98%</div><div class="text-xs sm:text-sm text-blue-100/70">Tingkat Kepuasan Klien</div></div>
+                    <div class="bg-white/5 backdrop-blur-sm rounded-2xl p-5 border border-white/10"><div class="text-2xl sm:text-3xl font-extrabold mb-1">8+ Tahun</div><div class="text-xs sm:text-sm text-blue-100/70">Pengalaman Industri IT</div></div>
+                    <div class="bg-white/5 backdrop-blur-sm rounded-2xl p-5 border border-white/10"><div class="text-2xl sm:text-3xl font-extrabold text-sun-400 mb-1">24/7</div><div class="text-xs sm:text-sm text-blue-100/70">Dukungan Teknis Terdedikasi</div></div>
                 </div>
             </div>
+            <svg class="absolute bottom-0 left-0 w-full h-14 sm:h-20" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path fill="#fff" d="M0,40 C240,90 480,0 720,30 C960,60 1200,90 1440,30 L1440,80 L0,80 Z"/></svg>
         </section>
 
         <!-- 2. TENTANG KAMI (COMPANY PROFILE) -->
@@ -231,7 +232,7 @@
                             <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/30 to-transparent"></div>
                             <div class="absolute bottom-6 left-6 right-6 p-6 rounded-2xl bg-white/95 backdrop-blur-md shadow-lg">
                                 <div class="flex items-start gap-4">
-                                    <div class="p-3 rounded-xl bg-blue-600 text-white shrink-0">
+                                    <div class="p-3 rounded-xl bg-sun-400 text-slate-900 shrink-0">
                                         <i data-lucide="shield-check" class="w-6 h-6"></i>
                                     </div>
                                     <div>
@@ -302,6 +303,34 @@
                             <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-sky-600"></i> Dashboard Eksekutif Interaktif</li>
                             <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-sky-600"></i> Implementasi Kecerdasan Buatan</li>
                         </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- KARIR / LOWONGAN -->
+        <section id="karir" class="py-20 sm:py-24 bg-gradient-to-b from-blue-50/80 to-white border-t border-slate-200/60">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-2xl mx-auto mb-12">
+                    <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sun-400 text-slate-900 text-xs font-bold uppercase tracking-wide mb-4">
+                        <span class="relative flex h-2 w-2"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-slate-900 opacity-60"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-slate-900"></span></span>
+                        Lowongan Baru Dibuka
+                    </span>
+                    <h2 class="text-2xl sm:text-4xl font-bold text-slate-900 mb-4">Bergabung & Tumbuh Bersama ADSY Indonesia</h2>
+                    <p class="text-slate-600">Kami mencari talenta yang antusias membangun solusi digital berdampak. Pilih posisi yang sesuai, lalu lamar lewat Google Form.</p>
+                </div>
+                <div id="jobs-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+                <div class="mt-12 rounded-3xl bg-slate-900 text-white p-6 sm:p-8 grid md:grid-cols-12 gap-6 items-center">
+                    <div class="md:col-span-5">
+                        <h3 class="text-xl font-bold mb-2">Cara Melamar</h3>
+                        <p class="text-sm text-blue-100/80">Klik <b class="text-sun-400">Lamar Sekarang</b> pada posisi pilihanmu, lalu lengkapi data berikut di Google Form.</p>
+                    </div>
+                    <div class="md:col-span-7 grid grid-cols-2 sm:grid-cols-5 gap-3 text-center text-xs font-semibold">
+                        <div class="rounded-2xl bg-white/10 border border-white/10 p-3"><i data-lucide="user" class="w-5 h-5 mx-auto mb-1.5 text-sun-400"></i>Nama Lengkap</div>
+                        <div class="rounded-2xl bg-white/10 border border-white/10 p-3"><i data-lucide="message-circle" class="w-5 h-5 mx-auto mb-1.5 text-sun-400"></i>No. WhatsApp</div>
+                        <div class="rounded-2xl bg-white/10 border border-white/10 p-3"><i data-lucide="mail" class="w-5 h-5 mx-auto mb-1.5 text-sun-400"></i>Email</div>
+                        <div class="rounded-2xl bg-white/10 border border-white/10 p-3"><i data-lucide="file-text" class="w-5 h-5 mx-auto mb-1.5 text-sun-400"></i>CV</div>
+                        <div class="rounded-2xl bg-white/10 border border-white/10 p-3 col-span-2 sm:col-span-1"><i data-lucide="folder-open" class="w-5 h-5 mx-auto mb-1.5 text-sun-400"></i>Portofolio</div>
                     </div>
                 </div>
             </div>
@@ -419,7 +448,7 @@
     <footer class="bg-slate-950 text-slate-400 border-t border-slate-800/80 py-10">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div class="flex items-center gap-2.5">
-                <div class="w-7 h-7 rounded-lg bg-blue-600 text-white font-bold text-sm flex items-center justify-center">A</div>
+                <span class="bg-white rounded-lg p-1 inline-flex"><img data-logo alt="ADSY" class="h-8 w-auto"></span>
                 <span class="font-bold text-white tracking-tight">ADSY Indonesia</span>
             </div>
             <p class="text-xs text-center sm:text-left">
@@ -429,6 +458,7 @@
                 <a href="#beranda" class="hover:text-white transition">Beranda</a>
                 <a href="#tentang" class="hover:text-white transition">Profil</a>
                 <a href="#artikel" class="hover:text-white transition">Artikel</a>
+                <a href="#karir" class="text-sun-400 hover:text-sun-300 font-semibold transition">Karir</a>
                 <button onclick="handleAdminTrigger()" class="text-slate-600 hover:text-slate-300 transition">Akses Staf</button>
             </div>
         </div>
@@ -524,7 +554,7 @@
             <!-- Top Bar -->
             <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
                 <div class="flex items-center gap-3">
-                    <div class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center font-bold">A</div>
+                    <span class="bg-white rounded-lg p-1 inline-flex"><img data-logo alt="ADSY" class="h-7 w-auto"></span>
                     <div>
                         <h3 class="font-bold text-base leading-tight">ADSY Content Management System</h3>
                         <p class="text-[11px] text-slate-400">Kelola konten publik secara real-time</p>
@@ -545,6 +575,9 @@
                 </button>
                 <button onclick="switchAdminTab('profile')" id="tab-btn-profile" class="admin-tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl border-b-2 transition">
                     Profil Perusahaan
+                </button>
+                <button onclick="switchAdminTab('jobs')" id="tab-btn-jobs" class="admin-tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl border-b-2 transition">
+                    Kelola Loker
                 </button>
                 <button onclick="resetDemoData()" class="ml-auto mb-1 text-xs text-rose-600 hover:bg-rose-50 px-3 py-1.5 rounded-lg font-medium transition">
                     Reset Data Default
@@ -673,6 +706,33 @@
                     </div>
                 </div>
 
+                <!-- TAB: KELOLA LOKER -->
+                <div id="admin-tab-jobs" class="hidden space-y-6">
+                    <div>
+                        <h4 class="font-bold text-slate-900 text-lg">Manajemen Lowongan Kerja</h4>
+                        <p class="text-xs text-slate-500">Setiap loker punya link Google Form sendiri. Tempel link form (misal https://forms.gle/xxxx) di kolom di bawah.</p>
+                    </div>
+                    <div class="grid md:grid-cols-12 gap-6">
+                        <form onsubmit="saveJob(event)" class="md:col-span-5 bg-slate-50 p-5 rounded-2xl border border-slate-200 h-fit space-y-3">
+                            <h5 class="font-bold text-sm text-slate-800">Tambah Lowongan</h5>
+                            <input id="job-title" required placeholder="Posisi, mis. Frontend Developer" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                            <input id="job-division" placeholder="Divisi, mis. Engineering" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                            <div class="grid grid-cols-2 gap-2">
+                                <input id="job-location" placeholder="Lokasi" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                                <select id="job-type" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white"><option>Full-time</option><option>Part-time</option><option>Magang</option><option>Kontrak</option></select>
+                            </div>
+                            <input id="job-deadline" placeholder="Batas lamaran, mis. 31 Januari 2027" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                            <textarea id="job-reqs" rows="4" placeholder="Persyaratan (satu baris per poin)" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white"></textarea>
+                            <input id="job-url" type="url" required placeholder="Link Google Form (https://...)" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                            <button class="w-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold py-2.5 rounded-xl">+ Publikasikan Loker</button>
+                        </form>
+                        <div class="md:col-span-7 space-y-3">
+                            <h5 class="font-bold text-sm text-slate-800">Daftar Lowongan</h5>
+                            <div id="admin-jobs-list" class="divide-y divide-slate-100 border border-slate-200 rounded-2xl overflow-hidden"></div>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- TAB 3: EDIT PROFIL PERUSAHAAN -->
                 <div id="admin-tab-profile" class="hidden space-y-6">
                     <div>
@@ -782,7 +842,8 @@
             activeCategory: 'Semua',
             profile: {},
             menus: [],
-            articles: []
+            articles: [],
+            jobs: []
         };
 
         // 3. INITIALIZATION & STORAGE MANAGEMENT
@@ -796,6 +857,12 @@
             appState.menus = savedMenus ? JSON.parse(savedMenus) : [...DEFAULT_DATA.menus];
             appState.articles = savedArticles ? JSON.parse(savedArticles) : [...DEFAULT_DATA.articles];
             appState.isAdmin = savedSession === 'true';
+            const savedJobs = localStorage.getItem('adsy_jobs');
+            appState.jobs = savedJobs ? JSON.parse(savedJobs) : JSON.parse(JSON.stringify(DEFAULT_DATA.jobs));
+            if (!appState.menus.some(m => m.href === '#karir')) {
+                const k = appState.menus.findIndex(m => m.id === 'm-5');
+                appState.menus.splice(k === -1 ? appState.menus.length : k, 0, { id: 'm-karir', label: 'Karir', href: '#karir', type: 'core', isCustomSection: false });
+            }
 
             renderAll();
         }
@@ -804,12 +871,14 @@
             localStorage.setItem('adsy_profile', JSON.stringify(appState.profile));
             localStorage.setItem('adsy_menus', JSON.stringify(appState.menus));
             localStorage.setItem('adsy_articles', JSON.stringify(appState.articles));
+            localStorage.setItem('adsy_jobs', JSON.stringify(appState.jobs));
         }
 
         function resetDemoData() {
             appState.profile = { ...DEFAULT_DATA.profile };
             appState.menus = [...DEFAULT_DATA.menus];
             appState.articles = [...DEFAULT_DATA.articles];
+            appState.jobs = JSON.parse(JSON.stringify(DEFAULT_DATA.jobs));
             saveStateToStorage();
             renderAll();
             renderAdminLists();
@@ -823,6 +892,7 @@
             renderNavigation();
             renderCustomSections();
             renderArticles();
+            renderJobs();
             lucide.createIcons();
         }
 
@@ -857,13 +927,13 @@
 
             desktopNav.innerHTML = appState.menus.map(menu => `
                 <a href="${menu.href}" class="px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-blue-700 hover:bg-blue-50/60 transition">
-                    ${escapeHTML(menu.label)}
+                    ${escapeHTML(menu.label)}${navBadge(menu)}
                 </a>
             `).join('');
 
             mobileNav.innerHTML = appState.menus.map(menu => `
                 <a href="${menu.href}" onclick="toggleMobileMenu()" class="block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-blue-50 hover:text-blue-700">
-                    ${escapeHTML(menu.label)}
+                    ${escapeHTML(menu.label)}${navBadge(menu)}
                 </a>
             `).join('');
         }
@@ -1054,7 +1124,7 @@
         }
 
         function switchAdminTab(tabName) {
-            const tabs = ['articles', 'menus', 'profile'];
+            const tabs = ['articles', 'menus', 'profile', 'jobs'];
             tabs.forEach(t => {
                 const panel = document.getElementById(`admin-tab-${t}`);
                 const btn = document.getElementById(`tab-btn-${t}`);
@@ -1080,6 +1150,7 @@
         }
 
         function renderAdminLists() {
+            renderAdminJobs();
             // 1. Render Admin Articles List
             const artList = document.getElementById('admin-articles-list');
             artList.innerHTML = appState.articles.map(art => `
@@ -1342,8 +1413,98 @@
                 .replace(/'/g, '&#039;');
         }
 
+        // ===== KARIR / LOWONGAN =====
+        const FORM_PLACEHOLDER = 'https://forms.gle/GANTI_DENGAN_LINK_FORM_ANDA';
+        const LOGO_SRC = "data:image/jpeg;base64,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";
+        DEFAULT_DATA.jobs = [
+            { id: 'job-1', title: 'Frontend Developer', division: 'Engineering', location: 'Yogyakarta / Hybrid', type: 'Full-time', deadline: '31 Januari 2027', isOpen: true, formUrl: FORM_PLACEHOLDER,
+              requirements: ['Menguasai HTML, CSS, JavaScript modern', 'Berpengalaman dengan React atau Vue', 'Memahami desain responsif & REST API'] },
+            { id: 'job-2', title: 'UI/UX Designer', division: 'Product Design', location: 'Yogyakarta / Remote', type: 'Full-time', deadline: '31 Januari 2027', isOpen: true, formUrl: FORM_PLACEHOLDER,
+              requirements: ['Mahir Figma & prinsip desain antarmuka', 'Memiliki portofolio proyek web/mobile', 'Mampu melakukan riset pengguna dasar'] },
+            { id: 'job-3', title: 'Backend Developer', division: 'Engineering', location: 'Yogyakarta / Hybrid', type: 'Full-time', deadline: '31 Januari 2027', isOpen: true, formUrl: FORM_PLACEHOLDER,
+              requirements: ['Berpengalaman Node.js, Python, atau Laravel', 'Menguasai database SQL & desain API', 'Familiar dengan cloud & Git'] }
+        ];
+        document.querySelectorAll('img[data-logo]').forEach(i => i.src = LOGO_SRC);
+        (function(){ const l = document.createElement('link'); l.rel = 'icon'; l.href = LOGO_SRC; document.head.appendChild(l); })();
+
+        function navBadge(m) {
+            return m.href === '#karir' ? '<span class="ml-1.5 align-middle text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-sun-400 text-slate-900">BARU</span>' : '';
+        }
+        function safeUrl(u) { return /^https?:\/\//i.test(u || '') ? u : '#'; }
+        function checkFormLink(a) {
+            if (a.href.includes('GANTI_DENGAN') || a.getAttribute('href') === '#') {
+                showToast('Link Google Form untuk loker ini belum diatur oleh admin.', 'info');
+                return false;
+            }
+            return true;
+        }
+        function renderJobs() {
+            const g = document.getElementById('jobs-grid');
+            if (!g) return;
+            const open = appState.jobs.filter(j => j.isOpen);
+            if (!open.length) {
+                g.innerHTML = '<div class="col-span-full text-center py-12 bg-white rounded-2xl border border-dashed border-slate-300 text-sm text-slate-500">Belum ada lowongan yang dibuka saat ini. Pantau terus halaman ini ya!</div>';
+                return;
+            }
+            g.innerHTML = open.map(j => `
+                <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm hover:shadow-xl hover:-translate-y-1 hover:border-blue-300 transition-all duration-300 flex flex-col">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center"><i data-lucide="briefcase" class="w-5 h-5"></i></div>
+                        <span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-sun-400 text-slate-900">BARU</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-900">${escapeHTML(j.title)}</h3>
+                    <p class="text-xs font-semibold text-blue-700 mt-0.5">${escapeHTML(j.division)}</p>
+                    <div class="flex flex-wrap gap-2 mt-4 text-[11px] font-medium text-slate-600">
+                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100"><i data-lucide="map-pin" class="w-3 h-3"></i>${escapeHTML(j.location)}</span>
+                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100"><i data-lucide="clock" class="w-3 h-3"></i>${escapeHTML(j.type)}</span>
+                        ${j.deadline ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 text-amber-800"><i data-lucide="calendar" class="w-3 h-3"></i>s.d. ${escapeHTML(j.deadline)}</span>` : ''}
+                    </div>
+                    <ul class="mt-4 space-y-1.5 text-xs text-slate-600 flex-1">
+                        ${(j.requirements || []).map(r => `<li class="flex gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-blue-600 shrink-0"></i><span>${escapeHTML(r)}</span></li>`).join('')}
+                    </ul>
+                    <a href="${escapeHTML(safeUrl(j.formUrl))}" target="_blank" rel="noopener noreferrer" onclick="return checkFormLink(this)"
+                       class="mt-6 inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-5 py-3 rounded-xl transition shadow-md shadow-blue-600/20">
+                        Lamar Sekarang <i data-lucide="external-link" class="w-4 h-4"></i>
+                    </a>
+                </div>`).join('');
+            lucide.createIcons();
+        }
+        function renderAdminJobs() {
+            const el = document.getElementById('admin-jobs-list');
+            if (!el) return;
+            el.innerHTML = appState.jobs.length ? appState.jobs.map(j => `
+                <div class="p-3.5 flex items-center justify-between gap-3 hover:bg-slate-50">
+                    <div class="min-w-0">
+                        <div class="font-bold text-sm text-slate-800 truncate">${escapeHTML(j.title)}
+                            <span class="ml-1 text-[10px] px-2 py-0.5 rounded ${j.isOpen ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'} font-medium">${j.isOpen ? 'Dibuka' : 'Ditutup'}</span></div>
+                        <div class="text-xs text-slate-400 truncate">${escapeHTML(j.formUrl)}</div>
+                    </div>
+                    <div class="flex gap-2 shrink-0">
+                        <button onclick="toggleJob('${j.id}')" class="px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 text-xs font-semibold">${j.isOpen ? 'Tutup' : 'Buka'}</button>
+                        <button onclick="deleteJob('${j.id}')" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold">Hapus</button>
+                    </div>
+                </div>`).join('') : '<p class="p-4 text-xs text-slate-500">Belum ada loker.</p>';
+        }
+        function saveJob(e) {
+            e.preventDefault();
+            const v = id => document.getElementById(id).value.trim();
+            appState.jobs.unshift({
+                id: 'job-' + Date.now(), title: v('job-title'), division: v('job-division') || 'Umum',
+                location: v('job-location') || 'Yogyakarta', type: v('job-type'), deadline: v('job-deadline'), isOpen: true,
+                requirements: v('job-reqs').split('\n').map(x => x.trim()).filter(Boolean), formUrl: v('job-url')
+            });
+            saveStateToStorage(); renderJobs(); renderAdminJobs(); e.target.reset();
+            showToast('Lowongan baru berhasil dipublikasikan!', 'success');
+        }
+        function toggleJob(id) { const j = appState.jobs.find(x => x.id === id); if (j) { j.isOpen = !j.isOpen; saveStateToStorage(); renderJobs(); renderAdminJobs(); } }
+        function deleteJob(id) { appState.jobs = appState.jobs.filter(x => x.id !== id); saveStateToStorage(); renderJobs(); renderAdminJobs(); showToast('Lowongan dihapus.', 'info'); }
+
         // Start App
         window.addEventListener('DOMContentLoaded', initApp);
+        window.addEventListener('DOMContentLoaded', () => {
+            const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.08 });
+            document.querySelectorAll('main section:not(#beranda)').forEach(sec => { sec.classList.add('reveal'); io.observe(sec); });
+        });
     </script>
 </body>
 </html>

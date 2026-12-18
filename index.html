@@ -12,6 +12,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
     
     <script>
         tailwind.config = {
@@ -76,7 +77,7 @@
                     <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
                 </span>
                 <span class="text-xs sm:text-sm font-semibold tracking-wide text-slate-200">Mode Administrator Aktif</span>
-                <span class="hidden md:inline-block text-xs bg-slate-800 text-slate-400 px-2 py-0.5 rounded-full border border-slate-700">Auto-Save LocalStorage</span>
+                <span class="hidden md:inline-block text-xs bg-slate-800 text-slate-400 px-2 py-0.5 rounded-full border border-slate-700">Tersimpan di Supabase</span>
             </div>
             
             <div class="flex flex-wrap items-center gap-2">
@@ -520,20 +521,10 @@
             <h3 class="text-xl font-bold text-slate-900">Portal Administrator</h3>
             <p class="text-sm text-slate-500 mt-1 mb-6">Masuk untuk mengelola artikel, navigasi menu, dan profil perusahaan ADSY Indonesia.</p>
 
-            <!-- Demo Credentials Hint -->
-            <div class="mb-5 p-3.5 rounded-xl bg-blue-50/70 border border-blue-100 text-xs text-blue-900 flex items-start gap-2.5">
-                <i data-lucide="info" class="w-4 h-4 text-blue-600 shrink-0 mt-0.5"></i>
-                <div>
-                    <span class="font-semibold block">Kredensial Demo Pengujian:</span>
-                    Username: <code class="bg-white px-1.5 py-0.5 rounded border border-blue-200 font-mono">admin</code> &nbsp;|&nbsp; 
-                    Password: <code class="bg-white px-1.5 py-0.5 rounded border border-blue-200 font-mono">admin123</code>
-                </div>
-            </div>
-
             <form onsubmit="processAdminLogin(event)" class="space-y-4">
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Username</label>
-                    <input type="text" id="login-username" required placeholder="Masukkan username" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-blue-600">
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Email Admin</label>
+                    <input type="email" id="login-username" required autocomplete="username" placeholder="admin@email.com" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-blue-600">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1.5">Password</label>
@@ -836,6 +827,9 @@
             ]
         };
 
+        const sb = window.supabase.createClient('https://tkaxotddejejrnnpohkj.supabase.co', 'sb_publishable_XUjbowRx-NRUSiHyVjD71A_boi1f4AR');
+        const SYNC_KEYS = ['profile', 'menus', 'articles', 'jobs'];
+
         // 2. APPLICATION STATE
         let appState = {
             isAdmin: false,
@@ -847,7 +841,7 @@
         };
 
         // 3. INITIALIZATION & STORAGE MANAGEMENT
-        function initApp() {
+        function initLocal() {
             const savedProfile = localStorage.getItem('adsy_profile');
             const savedMenus = localStorage.getItem('adsy_menus');
             const savedArticles = localStorage.getItem('adsy_articles');
@@ -867,11 +861,36 @@
             renderAll();
         }
 
+        async function initApp() {
+            initLocal();
+            try {
+                const { data: { session } } = await sb.auth.getSession();
+                appState.isAdmin = !!session;
+                const { data, error } = await sb.from('site_content').select('key,value');
+                if (error) throw error;
+                data.forEach(r => { if (SYNC_KEYS.includes(r.key)) appState[r.key] = r.value; });
+                if (!appState.menus.some(m => m.href === '#karir')) {
+                    const k = appState.menus.findIndex(m => m.id === 'm-5');
+                    appState.menus.splice(k === -1 ? appState.menus.length : k, 0, { id: 'm-karir', label: 'Karir', href: '#karir', type: 'core', isCustomSection: false });
+                }
+                if (appState.isAdmin && data.length === 0) saveStateToStorage();
+                renderAll();
+            } catch (e) {
+                console.error('Supabase:', e);
+                showToast('Tidak dapat terhubung ke database; menampilkan data cadangan.', 'info');
+            }
+        }
+
         function saveStateToStorage() {
             localStorage.setItem('adsy_profile', JSON.stringify(appState.profile));
             localStorage.setItem('adsy_menus', JSON.stringify(appState.menus));
             localStorage.setItem('adsy_articles', JSON.stringify(appState.articles));
             localStorage.setItem('adsy_jobs', JSON.stringify(appState.jobs));
+            if (appState.isAdmin) {
+                const now = new Date().toISOString();
+                sb.from('site_content').upsert(SYNC_KEYS.map(k => ({ key: k, value: appState[k], updated_at: now })))
+                  .then(({ error }) => { if (error) showToast('Gagal menyimpan ke Supabase: ' + error.message, 'info'); });
+            }
         }
 
         function resetDemoData() {
@@ -1080,30 +1099,31 @@
             document.getElementById('admin-login-modal').classList.add('hidden');
         }
 
-        function processAdminLogin(event) {
+        async function processAdminLogin(event) {
             event.preventDefault();
-            const user = document.getElementById('login-username').value.trim();
-            const pass = document.getElementById('login-password').value.trim();
+            const email = document.getElementById('login-username').value.trim();
+            const pass = document.getElementById('login-password').value;
             const errorEl = document.getElementById('login-error-msg');
-
-            if (user === 'admin' && pass === 'admin123') {
-                appState.isAdmin = true;
-                sessionStorage.setItem('adsy_admin_logged_in', 'true');
-                closeLoginModal();
-                renderAdminUIState();
-                openAdminDashboard('articles');
-                showToast('Selamat datang kembali, Administrator ADSY!', 'success');
-                document.getElementById('login-username').value = '';
-                document.getElementById('login-password').value = '';
-            } else {
-                errorEl.textContent = 'Username atau password salah. Gunakan admin / admin123.';
+            const { error } = await sb.auth.signInWithPassword({ email, password: pass });
+            if (error) {
+                errorEl.textContent = 'Email atau password salah.';
                 errorEl.classList.remove('hidden');
+                return;
             }
+            appState.isAdmin = true;
+            closeLoginModal();
+            renderAdminUIState();
+            openAdminDashboard('articles');
+            showToast('Selamat datang kembali, Administrator ADSY!', 'success');
+            document.getElementById('login-username').value = '';
+            document.getElementById('login-password').value = '';
+            const { data } = await sb.from('site_content').select('key');
+            if (data && data.length === 0) saveStateToStorage();
         }
 
         function logoutAdmin() {
             appState.isAdmin = false;
-            sessionStorage.removeItem('adsy_admin_logged_in');
+            sb.auth.signOut();
             closeAdminDashboard();
             renderAdminUIState();
             showToast('Anda telah keluar dari mode Admin.', 'info');

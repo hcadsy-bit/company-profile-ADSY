@@ -565,9 +565,14 @@
                         <p class="text-[11px] text-slate-400">Kelola konten publik secara real-time</p>
                     </div>
                 </div>
-                <button onclick="closeAdminDashboard()" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
+                <div class="flex items-center gap-2">
+                    <button onclick="logoutAdmin()" class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white transition">
+                        <i data-lucide="log-out" class="w-4 h-4"></i> Logout
+                    </button>
+                    <button onclick="closeAdminDashboard()" aria-label="Tutup" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
             </div>
 
             <!-- Navigation Tabs -->
